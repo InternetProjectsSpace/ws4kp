@@ -1,0 +1,49 @@
+# Purpose: keep this fork (InternetProjectsSpace/ws4kp) a pure copy of its
+# upstream, netbymatt/ws4kp. Once a day (and on manual runs) every branch that
+# exists in both repos is synced with GitHub's "merge-upstream" API, the same
+# thing the "Sync fork" button does. That API only fast-forwards, or creates a
+# merge commit if this fork has commits upstream lacks; on a conflict (HTTP 409)
+# or any other refusal (HTTP 422) it changes nothing. This job never force-pushes.
+name: Sync upstream
+
+on:
+  schedule:
+    - cron: "0 9 * * *" # 09:00 UTC = 06:00 ART, daily
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Sync shared branches from upstream
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -uo pipefail
+          upstream="$(gh api "repos/${REPO}" --jq '.parent.full_name // empty')"
+          if [ -z "$upstream" ]; then
+            echo "::error::${REPO} is not a fork; nothing to sync."
+            exit 1
+          fi
+          echo "Upstream: ${upstream}"
+          gh api --paginate "repos/${REPO}/branches" --jq '.[].name' | sort > fork_branches.txt
+          gh api --paginate "repos/${upstream}/branches" --jq '.[].name' | sort > upstream_branches.txt
+          shared="$(comm -12 fork_branches.txt upstream_branches.txt)"
+          echo "Branches in both repos:"; echo "$shared"
+          fail=0
+          while IFS= read -r b; do
+            [ -z "$b" ] && continue
+            echo "::group::Sync ${b}"
+            if out="$(gh api -X POST "repos/${REPO}/merge-upstream" -f branch="$b" 2>&1)"; then
+              echo "$out"
+            else
+              echo "::error::Could not sync '${b}' (conflict or refusal; branch left unchanged): $out"
+              fail=1
+            fi
+            echo "::endgroup::"
+          done <<< "$shared"
+          exit "$fail"
