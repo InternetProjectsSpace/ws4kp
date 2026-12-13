@@ -1,5 +1,5 @@
 # Purpose: keep this fork (InternetProjectsSpace/ws4kp) a pure copy of its
-# upstream, netbymatt/ws4kp. Once a day (and on manual runs) every branch that
+# upstream, netbymatt/ws4kp. Every three days (and on manual runs) every branch that
 # exists in both repos is synced with GitHub's "merge-upstream" API, the same
 # thing the "Sync fork" button does. That API only fast-forwards, or creates a
 # merge commit if this fork has commits upstream lacks; on a conflict (HTTP 409)
@@ -8,7 +8,7 @@ name: Sync upstream
 
 on:
   schedule:
-    - cron: "0 9 * * *" # 09:00 UTC = 06:00 ART, daily
+    - cron: "0 9 */3 * *" # 09:00 UTC = 06:00 ART, every 3 days (days 1,4,7...; month boundaries may give a 1-2 day gap)
   workflow_dispatch:
 
 permissions:
