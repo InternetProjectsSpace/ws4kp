@@ -1,6 +1,6 @@
 {
 	"name": "ws4kp",
-	"version": "8.2.5",
+	"version": "8.3.2",
 	"description": "A web-based simulation of the classic WeatherStar 4000 cable tv forecast hardware",
 	"main": "index.mjs",
 	"type": "module",
@@ -9,6 +9,7 @@
 		"build:travelcities": "node datagenerators/travelcities.mjs",
 		"build:regionalcities": "node datagenerators/regionalcities.mjs",
 		"build:stations": "node datagenerators/stations.mjs",
+		"build:zones": "node datagenerators/zones.mjs",
 		"build:css": "sass --style=compressed ./server/styles/scss/ws.scss ./server/styles/ws.min.css",
 		"watch:css": "npm run build:css -- --watch",
 		"build": "npx gulp buildDist",
@@ -29,7 +30,7 @@
 		"@eslint/config-helpers": "^0.7.0",
 		"@eslint/js": "^9.39.5",
 		"@zakj/no-sleep": "^0.13.6",
-		"del": "^8.0.0",
+		"del": "^9.0.1",
 		"eslint": "^9.39.5",
 		"eslint-config-airbnb-extended": "^3.1.1",
 		"fancy-log": "^2.0.0",
@@ -43,7 +44,7 @@
 		"metar-taf-parser": "^9.0.0",
 		"p-limit": "^7.3.1",
 		"proj4": "^2.22.0",
-		"sass": "^1.54.0",
+		"sass": "^2.3.0",
 		"suncalc": "^2.0.2",
 		"swiped-events": "^1.1.4",
 		"webpack": "^5.99.9",
@@ -51,9 +52,9 @@
 	},
 	"dependencies": {
 		"dotenv": "^18.0.1",
-		"ejs": "^6.0.1",
+		"ejs": "^7.0.2",
 		"express": "^5.1.0",
-		"music-metadata": "^12.0.0"
+		"music-metadata": "^13.9.0"
 	},
 	"allowScripts": {
 		"@parcel/watcher@2.6.0": true,

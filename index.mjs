@@ -2,7 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import { readFile } from 'node:fs/promises';
 import {
-	weatherProxy, radarProxy, outlookProxy, mesonetProxy, forecastProxy, hrrrProxy,
+	weatherProxy, radarProxy, outlookProxy, mesonetProxy, forecastProxy, hrrrProxy, ncepRadarProxy,
 } from './proxy/handlers.mjs';
 import playlistGenerator from './src/playlist.mjs';
 import OVERRIDES from './src/overrides.mjs';
@@ -134,6 +134,7 @@ if (!process.env?.STATIC) {
 	app.use('/hrrr/', hrrrProxy);
 	app.use('/spc/', outlookProxy);
 	app.use('/mesonet/', mesonetProxy);
+	app.use('/ncep/', ncepRadarProxy);
 	app.use('/forecast/', forecastProxy);
 
 	// Playlist route is available in server mode (not in static mode)
@@ -146,6 +147,18 @@ const dataEndpoints = {
 	regionalcities: regionalCities,
 	stations: stationInfo,
 };
+
+// zone outlines by state and zone type (datagenerators/zones.mjs), read from disk so they can be
+// regenerated without a restart. a state without a file falls back to the api in the browser.
+// cached for a day without the immutable flag, so regenerated files are picked up
+app.use('/data/zones', express.static('./datagenerators/output/zones', {
+	etag: true,
+	lastModified: true,
+	fallthrough: false,
+	setHeaders: (res) => {
+		res.setHeader('Cache-Control', 'public, max-age=86400');
+	},
+}));
 
 Object.entries(dataEndpoints).forEach(([name, data]) => {
 	app.get(`/data/${name}.json`, (req, res) => {
